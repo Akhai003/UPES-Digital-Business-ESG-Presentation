@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integrated ESG Reporting: Team Ryzen</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --coal: #1A1A1A;
+    --white: #FFFFFF;
+    --india-saffron: #FF6B00;
+    --sa-green: #007A4D;
+    --bg-dark: #070707;
+    --theme-color: #C9A84C; 
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-dark);
+    color: var(--white);
+    overflow: hidden;
+  }
+
+  /* =========================================
+     🐉 EPIC KAMEHAMEHA VS BUU LOADER (Fixed) 🐉
+  ========================================= */
+  #loader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #050505;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+  }
+  
+  .loader-header { text-align: center; margin-bottom: 50px; z-index: 5; }
+  .loader-brand { 
+    font-family: 'Playfair Display', serif; font-size: 52px; font-weight: 900; 
+    margin-bottom: 5px; color: var(--white);
+    text-shadow: 0 0 20px rgba(0, 195, 255, 0.4);
+  }
+  .loader-title {
+    font-family: 'Space Mono', monospace; font-size: 14px;
+    letter-spacing: 5px; color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+  }
+
+  .battle-arena {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 650px; height: 130px;
+    position: relative; z-index: 5;
+  }
+
+  .hero { position: relative; width: 65px; height: 100px; display: flex; flex-direction: column; align-items: center; }
+  .h-hair {
+    width: 55px; height: 50px; background: #FFD700;
+    clip-path: polygon(50% 50%, 0% 10%, 15% 0%, 30% 15%, 45% -10%, 60% 10%, 80% -5%, 75% 20%, 100% 20%, 85% 45%, 100% 60%, 70% 65%, 80% 100%, 50% 80%, 20% 100%, 30% 65%, 0% 60%, 20% 40%);
+    animation: aura-flicker 0.1s infinite alternate;
+    position: relative; top: 10px; z-index: 3;
+    filter: drop-shadow(0 0 10px #FFD700);
+    box-shadow: inset -3px -3px 0 #D9A066;
+  }
+  .h-head { width: 24px; height: 28px; background: #FFD4A2; border-radius: 50% 50% 40% 40%; position: relative; top: -5px; z-index: 2; border-bottom: 3px solid #D9A066; }
+  .h-body { width: 36px; height: 38px; background: #F26E22; border-radius: 8px 8px 0 0; position: relative; top: -5px; border-top: 5px solid #192A56; box-shadow: inset -4px -4px 0 rgba(0,0,0,0.2); }
+  .h-aura { position: absolute; bottom: -25px; width: 90px; height: 130px; background: radial-gradient(ellipse, rgba(255,215,0,0.4) 0%, transparent 65%); border-radius: 50%; animation: pulse-aura 0.3s infinite alternate; z-index: -1; }
+
+  .h-arms-wrapper {
+    position: absolute; width: 40px; height: 20px; z-index: 5;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .h-arm { position: absolute; background: #FFD4A2; height: 10px; border-radius: 5px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.1); }
+  .h-arm-l { top: 0; width: 20px; transform-origin: left center; }
+  .h-arm-r { top: 8px; width: 20px; transform-origin: left center; }
+  
+  .pose-charging { top: 65px; left: 0px; }
+  .pose-charging .h-arm-l { transform: rotate(140deg) translateX(0px); width: 22px; }
+  .pose-charging .h-arm-r { transform: rotate(160deg) translateX(0px); width: 22px; }
+  
+  .pose-firing { top: 58px; left: 14px; }
+  .pose-firing .h-arm-l { transform: rotate(-5deg) translateX(5px); width: 30px; }
+  .pose-firing .h-arm-r { transform: rotate(5deg) translateX(5px); width: 30px; }
+
+  .energy-ball { position: absolute; border-radius: 50%; background: radial-gradient(circle, #ffffff 20%, #00ffff 60%, #0088ff 100%); box-shadow: 0 0 15px #00ffff, 0 0 30px #0088ff; z-index: 6; transition: all 0.2s; }
+  .ball-charging { top: 65px; left: -5px; width: 0px; height: 0px; animation: charge-pulse 1.5s forwards ease-in-out; }
+  .ball-firing { top: 50px; left: 42px; width: 35px; height: 35px; margin: 0; animation: aura-flicker 0.1s infinite; }
+
+  .villain { position: relative; width: 75px; height: 100px; display: flex; flex-direction: column; align-items: center; transition: all 0.2s ease; }
+  .v-head { width: 32px; height: 30px; background: #FF99CC; border-radius: 50%; position: relative; z-index: 2; margin-top: 15px; box-shadow: inset -3px -3px 6px rgba(0,0,0,0.3); border-bottom: 3px solid #E680A8; }
+  .v-tentacle { position: absolute; top: -10px; left: 32px; width: 14px; height: 28px; background: #FF99CC; border-radius: 12px; transform: rotate(30deg); box-shadow: inset -2px -2px 4px rgba(0,0,0,0.3); }
+  .v-vest { width: 42px; height: 22px; background: #111; border-radius: 10px 10px 0 0; position: relative; top: -2px; z-index: 3; border-bottom: 3px solid #FFD700; box-shadow: 0 2px 2px rgba(0,0,0,0.5); }
+  .v-pants { width: 55px; height: 38px; background: #E6E6E6; border-radius: 40% 40% 12px 12px; position: relative; top: -2px; z-index: 1; box-shadow: inset -4px -4px 12px rgba(0,0,0,0.3); }
+  .v-belt { position: absolute; top: 68px; left: 12px; width: 51px; height: 8px; background: #111; z-index: 4; border-radius: 4px; }
+  .v-aura { position: absolute; bottom: -10px; width: 110px; height: 140px; background: radial-gradient(ellipse, rgba(255,0,100,0.35) 0%, transparent 60%); border-radius: 50%; animation: pulse-aura 0.4s infinite alternate-reverse; z-index: -1; }
+
+  .villain-hit { animation: villain-shake 0.1s infinite; filter: brightness(1.5) sepia(0.5) hue-rotate(320deg); }
+  .villain-vaporize { animation: true-vaporize 0.6s forwards ease-in; }
+
+  .beam-track {
+    flex-grow: 1; height: 24px; background: rgba(255,255,255,0.05);
+    border-radius: 12px; margin: 0 10px; position: relative; overflow: hidden;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.9);
+    transform: translateY(18px); z-index: 4;
+  }
+  .beam-fill {
+    height: 100%; width: 0%;
+    background: 
+      repeating-linear-gradient(90deg, transparent, transparent 15px, rgba(255,255,255,0.1) 15px, rgba(255,255,255,0.1) 30px),
+      linear-gradient(to right, #ffffff, #00ffff, #0088ff, #00ffff, #ffffff);
+    background-size: 200% 100%;
+    box-shadow: 0 0 20px #ffffff, 0 0 40px #00ffff;
+    position: relative; border-radius: 12px 0 0 12px;
+    animation: beam-flow 0.2s linear infinite;
+  }
+  .beam-fill::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, transparent 60%);
+    background-size: 50px 24px;
+    animation: plasma-move 0.2s linear infinite;
+  }
+  .impact-flash {
+    position: absolute; right: -10px; top: -25px;
+    width: 70px; height: 70px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, transparent 70%);
+    box-shadow: 0 0 40px #fff, 0 0 80px #00ffff;
+    opacity: 0; transform: scale(0); z-index: 20;
+  }
+  .show-impact { opacity: 1; transform: scale(2); transition: all 0.2s ease-out; }
+  
+  .percent-text {
+    position: absolute; width: 100%; text-align: center; top: -35px;
+    font-family: 'Space Mono', monospace; font-size: 16px; font-weight: bold; color: #00ffff; text-shadow: 0 0 10px #0088ff;
+  }
+
+  .blue-nova {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+    width: 50px; height: 50px; border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #00ffff 30%, #0088ff 70%, transparent 100%);
+    box-shadow: 0 0 100px #00ffff, 0 0 200px #0088ff;
+    z-index: 10000; opacity: 0; pointer-events: none;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease;
+  }
+  .blue-nova.explode { opacity: 1; transform: translate(-50%, -50%) scale(100); }
+  .blue-nova.fade-out { opacity: 0; transition: opacity 0.8s ease; }
+
+  @keyframes charge-pulse { 0% { width: 0; height: 0; margin-top: 0; margin-left: 0; } 100% { width: 35px; height: 35px; margin-top: -17.5px; margin-left: -17.5px; box-shadow: 0 0 30px #00ffff, 0 0 60px #0088ff; } }
+  @keyframes aura-flicker { 0% { filter: brightness(1); } 100% { filter: brightness(1.3); } }
+  @keyframes pulse-aura { from { transform: scale(1); opacity: 0.5; } to { transform: scale(1.1); opacity: 1; } }
+  @keyframes beam-flow { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  @keyframes plasma-move { 0% { background-position: 0 0; } 100% { background-position: 60px 0; } }
+  @keyframes villain-shake { 0% { transform: translate(3px, 1px) scale(1); } 50% { transform: translate(-3px, -1px) scale(1); } 100% { transform: translate(1px, 3px) scale(1); } }
+  @keyframes true-vaporize { 0% { filter: brightness(1.5) blur(0px); transform: translateX(0) scale(1); opacity: 1; } 30% { filter: brightness(2.5) blur(2px); transform: translateX(10px) scale(1.05) skewX(5deg); opacity: 1; } 60% { filter: brightness(4) blur(5px); transform: translateX(25px) scale(1.1) skewX(-10deg); opacity: 0.7; } 100% { filter: brightness(8) blur(10px); transform: translateX(60px) scale(1.2); opacity: 0; } }
+
+  /* =========================================
+     PRESENTATION BACKGROUND & CORE
+  ========================================= */
+  #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: background 1s ease; }
+  .bg-glow { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 80% 20%, rgba(201,168,76,0.1) 0%, transparent 60%); transition: background 1.5s ease; }
+  .progress-line { position: fixed; top: 0; left: 0; height: 3px; background: var(--theme-color); z-index: 101; transition: width 0.4s ease, background 1s ease; box-shadow: 0 0 10px var(--theme-color); }
+
+  #presentation { width: 100vw; height: 100vh; position: relative; z-index: 1; }
+  
+  .slide {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    padding: 60px 100px 90px;
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(30px) scale(0.98);
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .slide.active { opacity: 1; visibility: visible; transform: translateY(0) scale(1); z-index: 10; }
+
+  /* --- SMART TYPOGRAPHY --- */
+  h1 { font-family: 'Playfair Display', serif; font-size: 64px; font-weight: 900; line-height: 1.15; margin-bottom: 20px; letter-spacing: -1px; }
+  h2 { font-family: 'Playfair Display', serif; font-size: 44px; color: var(--theme-color); margin-bottom: 30px; line-height: 1.2; transition: color 1s ease; }
+  .card h3 { font-size: 22px; font-weight: 600; margin-bottom: 16px; letter-spacing: -0.5px; color: var(--theme-color); transition: color 1s ease; }
+  .card h3.force-green { color: #4EC994 !important; }
+  .card h3.force-blue { color: #5BA4E6 !important; }
+  .card h3.force-gold { color: var(--gold-light) !important; }
+  p { font-size: 19px; color: rgba(255,255,255,0.85); line-height: 1.6; margin-bottom: 24px; max-width: 900px; font-weight: 300; }
+  strong, b { color: var(--theme-color); font-weight: 600; transition: color 1s ease; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+  .card { 
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); 
+    border-radius: 16px; padding: 32px 28px; 
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s ease, box-shadow 0.4s ease; 
+    backdrop-filter: blur(10px);
+  }
+  .card:hover { transform: translateY(-5px); border-color: var(--theme-color); box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+  .card-sm { padding: 20px; }
+
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 900; margin-bottom: 12px; line-height: 1; color: var(--theme-color); transition: color 1s ease; }
+  .stat-label { font-size: 15px; color: rgba(255,255,255,0.65); line-height: 1.5; font-weight: 400; }
+  
+  .badge { 
+    display: inline-block; padding: 6px 16px; border-radius: 30px; font-size: 12px; 
+    font-family: 'Space Mono', monospace; margin-bottom: 24px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: bold;
+    border: 1px solid var(--theme-color); color: var(--theme-color); background: rgba(255,255,255,0.05); transition: all 1s ease;
+  }
+
+  ul.custom-list { list-style: none; }
+  ul.custom-list li { margin-bottom: 14px; font-size: 17px; color: rgba(255,255,255,0.85); display: flex; align-items: flex-start; gap: 12px; line-height: 1.5; font-weight: 300; }
+  ul.custom-list li::before { content: '→'; color: var(--theme-color); font-weight: 900; transition: color 1s ease; }
+
+  .chart-container { height: 320px; width: 100%; position: relative; margin-top: 10px; }
+  .chart-container.large { height: 400px; }
+
+  .team-flex { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 30px; max-width: 800px; margin-left: auto; margin-right: auto; }
+  .team-member { width: calc(33.33% - 20px); padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: center; }
+  .team-member.bottom-row { width: calc(40% - 20px); }
+  .team-name { font-size: 20px; font-weight: 500; }
+
+  #controls {
+    position: fixed; bottom: 30px; left: 0; width: 100%;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 100px; z-index: 100;
+  }
+  .btn {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.15);
+    color: white; padding: 12px 28px; border-radius: 30px; cursor: pointer;
+    font-family: 'Space Mono', monospace; font-size: 13px; letter-spacing: 1.5px; transition: all 0.3s ease;
+  }
+  .btn:hover { background: var(--theme-color); color: black; border-color: var(--theme-color); box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+  #slide-counter { font-family: 'Space Mono', monospace; color: rgba(255,255,255,0.4); font-size: 13px; letter-spacing: 3px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-header">
+    <div class="loader-brand">Team Ryzen</div>
+    <div class="loader-title">Academic Research Report</div>
+  </div>
+  
+  <div class="battle-arena">
+    <div class="hero">
+      <div class="h-aura"></div>
+      <div class="h-hair"></div>
+      <div class="h-head"></div>
+      <div class="h-body"></div>
+      <div class="h-arms-wrapper pose-charging" id="hero-arms">
+        <div class="h-arm h-arm-l"></div>
+        <div class="h-arm h-arm-r"></div>
+      </div>
+      <div class="energy-ball ball-charging" id="energy-ball"></div>
+    </div>
+    
+    <div class="beam-track">
+      <div class="percent-text" id="load-percent">0%</div>
+      <div class="beam-fill" id="beam-fill">
+        <div class="impact-flash" id="impact-flash"></div>
+      </div>
+    </div>
+
+    <div class="villain" id="villain">
+      <div class="v-aura"></div>
+      <div class="v-tentacle"></div>
+      <div class="v-head"></div>
+      <div class="v-vest"></div>
+      <div class="v-belt"></div>
+      <div class="v-pants"></div>
+    </div>
+  </div>
+</div>
+
+<div class="blue-nova" id="blue-nova"></div>
+
+<div class="progress-line" id="top-progress"></div>
+
+<canvas id="bg-canvas"></canvas>
+<div class="bg-glow" id="bg-glow"></div>
+
+<div id="presentation">
+  
+  <div class="slide active" data-theme="#C9A84C">
+    <div style="text-align: center; max-width: 1000px; margin: 0 auto;">
+      <span class="badge">Spring 2026 Academic Review</span>
+      <h1 style="font-size: 80px;">
+        Integrated <span style="color: var(--theme-color);">ESG Reporting</span><br>
+        South Africa & <span style="color: #4EC994;">Eskom</span>
+      </h1>
+      <p style="font-size: 28px; font-style: italic; font-family: 'Playfair Display', serif; color: rgba(255,255,255,0.4); margin: 30px 0;">meets</p>
+      <h2 style="font-size: 52px; color: var(--white); margin-bottom: 40px;">India's BRSR Framework</h2>
+      <p style="font-size: 22px; color: rgba(255,255,255,0.5); font-style: italic; font-family: 'Playfair Display', serif; margin-bottom: 10px;">Comparing King IV (SA) vs BRSR (India) through Eskom's ESG crisis & recovery</p>
+      <p style="font-size: 14px; font-family: 'Space Mono', monospace; color: rgba(255,255,255,0.3); margin-top: 40px; letter-spacing: 2px; text-transform: uppercase;">STGM2010_3 • BBA Digital Business • Team Ryzen</p>
+    </div>
+  </div>
+
+  <div class="slide" data-theme="#007A4D">
+    <span class="badge">01 · Regulatory Ecosystem</span>
+    <h2>The Multi-Body Regulator</h2>
+    <p>South Africa uses a <strong>three-layer system</strong> to regulate ESG — Code → Law → Enforcer — each body adding accountability on top of the last, directly controlling Eskom's reporting obligations.</p>
+    <div class="grid-3" style="margin-top: 40px;">
+      <div class="card">
+        <h3>1. The Code: King IV</h3>
+        <ul class="custom-list" style="margin-top: 15px;">
+          <li style="font-size: 15px;"><strong>National Standard:</strong> Published by IoDSA.</li>
+          <li style="font-size: 15px;"><strong>Mandate:</strong> "Apply and explain" governance.</li>
+          <li style="font-size: 15px;"><strong>Focus:</strong> Enforces integrated thinking.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>2. The Law: Companies Act & PFMA</h3>
+        <ul class="custom-list" style="margin-top: 15px;">
+          <li style="font-size: 15px;"><strong>Statutory Law:</strong> Companies Act (2008).</li>
+          <li style="font-size: 15px;"><strong>State Control:</strong> Public Finance Management Act.</li>
+          <li style="font-size: 15px;"><strong>Focus:</strong> Strict financial accountability.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>3. The Enforcer: DPE</h3>
+<p style="font-size: 12px; color: rgba(255,255,255,0.4); margin-bottom: 8px;">Dept. of Public Enterprises</p>
+        <ul class="custom-list" style="margin-top: 15px;">
+          <li style="font-size: 15px;"><strong>Shareholder:</strong> Dept. of Public Enterprises.</li>
+          <li style="font-size: 15px;"><strong>Tool:</strong> Annual "Shareholder Compact".</li>
+          <li style="font-size: 15px;"><strong>Focus:</strong> Hard ESG and performance targets.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-theme="#E74C3C">
+    <span class="badge">02 · Case Study Selection</span>
+    <h2>Eskom Holdings SOC Ltd</h2>
+    <div class="grid-2">
+      <div>
+        <p>We chose Eskom because their heavy reliance on coal directly mirrors India's energy landscape, providing high comparative value for transitioning economies.</p>
+        <div class="card" style="margin-top: 30px;">
+          <ul class="custom-list">
+            <li><strong>Scale:</strong> Supplies 90–95% of South Africa's electricity.</li>
+            <li><strong>Legacy:</strong> Over 100 years old (Established 1923).</li>
+            <li><strong>Recent Crisis:</strong> Suffered from massive corruption ("State Capture") causing severe 12-hour blackouts (Loadshedding).</li>
+            <li><strong>Bailout:</strong> Required a R254 billion (~$13.5B USD) government debt relief package to survive.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; border-color: #E74C3C; box-shadow: 0 0 40px rgba(231,76,60,0.15);">
+        <h3 style="color: #E74C3C !important; font-size: 28px; margin-bottom: 0;">Sustainalytics Rating</h3>
+        <div style="font-family: 'Playfair Display', serif; font-size: 72px; font-weight: 900; color: #E74C3C; line-height: 1; margin: 20px 0;">SEVERE</div>
+        <div class="stat-label">ESG Risk Category</div>
+        <p style="font-size: 15px; margin-top: 20px; color: rgba(255,255,255,0.7);">Source: Sustainalytics 2023. Driven by coal dependency (87%) and post-State Capture governance concerns.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-theme="#007A4D">
+    <span class="badge">03 · The Eskom Reality</span>
+    <h2>Managing the ESG Trilemma</h2>
+    <p>Eskom faces the ultimate ESG contradiction: executing a clean energy transition while attempting to rebuild public trust after years of institutional damage.</p>
+    <div class="grid-3" style="margin-top: 40px;">
+      
+      <div class="card" style="background: linear-gradient(180deg, rgba(78,201,148,0.06) 0%, transparent 100%);">
+        <h3 class="force-green" style="font-size: 28px; margin-bottom: 5px;">🌿 Environmental</h3>
+        <span style="font-size: 11px; background: rgba(78,201,148,0.15); color: #4EC994; padding: 4px 8px; border-radius: 4px; font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 1px; display: inline-block; margin-bottom: 20px;">Mapped to TCFD</span>
+        <ul class="custom-list">
+          <li><strong>Energy Mix:</strong> 87% Coal-based generation.</li>
+         <li><strong>Emissions:</strong> 232 MT CO₂ annually — Africa's largest single emitter.</li>
+          <li><strong>2024 Win:</strong> Loadshedding officially ended March 2024.</li>
+          <li><strong>Milestone:</strong> Komati Plant shut down in 2022.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="background: linear-gradient(180deg, rgba(91,164,230,0.06) 0%, transparent 100%);">
+        <h3 class="force-blue" style="font-size: 28px; margin-bottom: 5px;">👥 Social</h3>
+        <span style="font-size: 11px; background: rgba(91,164,230,0.15); color: #5BA4E6; padding: 4px 8px; border-radius: 4px; font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 1px; display: inline-block; margin-bottom: 20px;">GRI Standards</span>
+        <ul class="custom-list">
+          <li><strong>Impact:</strong> Electrified 102,590 homes in one year.</li>
+          <li><strong>Workforce:</strong> Managing union transition risks.</li>
+          <li><strong>Just Transition:</strong> 100,000+ coal jobs at risk — retraining programs underway.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="background: linear-gradient(180deg, rgba(232,201,106,0.06) 0%, transparent 100%);">
+        <h3 class="force-gold" style="font-size: 28px; margin-bottom: 5px;">⚖️ Governance</h3>
+        <span style="font-size: 11px; background: rgba(232,201,106,0.15); color: #E8C96A; padding: 4px 8px; border-radius: 4px; font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 1px; display: inline-block; margin-bottom: 20px;">King IV Aligned</span>
+        <ul class="custom-list">
+          <li><strong>Oversight:</strong> Dedicated Board SES Committee.</li>
+          <li><strong>Red Flag:</strong> Qualified Audit Opinion — auditors could not verify completeness of financial records post-State Capture corruption.</li>
+          <li><strong>Challenge:</strong> Post-State Capture corruption cleanup.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="slide" data-theme="#4EC994">
+    <span class="badge">04 · Transition Strategy</span>
+    <h2>Just Energy Transition (JET)</h2>
+    <div class="grid-2">
+      <div style="padding-right: 20px;">
+        <p>Eskom's JET plan targets <strong>35% renewable share by 2030</strong> while keeping coal plants online until viable alternatives exist — directly addressing the Environmental pillar of King IV. Coal phase-out puts <strong>100,000+ jobs at risk</strong>, making worker retraining central to the Social pillar.</p>
+        <div class="grid-2" style="gap: 20px; margin-top: 40px;">
+          <div class="card card-sm">
+            <div class="stat-num" style="font-size: 42px;">133 GW</div>
+            <div class="stat-label">Total Long-Term Pipeline</div>
+            <p style="font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 8px;">Source: Eskom IRP 2023</p>
+          </div>
+          <div class="card card-sm">
+            <div class="stat-num" style="font-size: 42px; color: #E74C3C !important;">-21 GW</div>
+            <div class="stat-label">Coal Reduction (2040)</div>
+            <p style="font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 8px;">Source: Eskom IRP 2023</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="text-align: center; font-size: 18px;">Generation Mix (Current vs Target)</h3>
+        <p style="font-size: 11px; color: rgba(255,255,255,0.35); text-align:center; margin-bottom: 0;">Source: Eskom IRP 2023</p>
+        <div class="chart-container">
+          <canvas id="eskomEnergyChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-theme="#FF6B00">
+    <span class="badge">05 · India Framework</span>
+    <h2>BRSR: Structured Standardization</h2>
+    <div class="grid-2">
+      <div>
+        <p>India's SEBI-mandated BRSR (mandatory from FY23) represents Asia's most structured ESG regime. Unlike SA's narrative King IV approach, BRSR demands <strong>hard quantitative KPIs</strong> — making cross-company comparison far easier for investors.</p>
+        <div class="card" style="margin-top: 30px;">
+          <ul class="custom-list">
+            <li><strong>Applicability:</strong> Top 1,000 listed entities.</li>
+            <li><strong>BRSR Core:</strong> 21 essential KPIs requiring reasonable assurance by FY27.</li>
+            <li><strong>Value Chain:</strong> Top suppliers/buyers must also report ESG data.</li>
+            <li><strong>Evolution:</strong> BRSR aligning with international ISSB standards by 2027.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="text-align: center; font-size: 18px;">BRSR Assurance Trajectory</h3>
+<p style="font-size: 11px; color: rgba(255,255,255,0.35); text-align:center; margin-bottom: 0;">⚑ FY27 = Full assurance mandatory for Top 1,000 entities</p>
+        <div class="chart-container large">
+          <canvas id="brsrTrajectory"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-theme="#C9A84C">
+    <span class="badge">06 · The Evidence</span>
+    <h2>Head-to-Head Comparison</h2>
+    <div class="grid-2">
+      <div>
+        <div class="card" style="margin-bottom: 30px; border-left: 4px solid var(--theme-color);">
+          <h3 style="margin-bottom: 15px;">🇿🇦 South Africa (King IV)</h3>
+          <p style="font-size: 16px; margin-bottom: 10px;"><strong>Philosophy:</strong> Integrated Reporting (Strategy + ESG combined).</p>
+          <p style="font-size: 16px; margin-bottom: 10px;"><strong>Core Engine:</strong> Six Capitals Model — tracks how companies create/destroy value across Financial, Manufactured, Human, Social, Intellectual & Natural capital.</p>
+          <p style="font-size: 16px; margin-bottom: 10px;"><strong>Strength:</strong> Connects governance directly to societal impact.</p>
+<p style="font-size: 16px; margin: 0;"><strong>Weakness:</strong> Flexible narrative makes cross-company comparison difficult.</p>
+        </div>
+        <div class="card" style="border-left: 4px solid var(--theme-color);">
+          <h3 style="margin-bottom: 15px;">🇮🇳 India (BRSR)</h3>
+          <p style="font-size: 16px; margin-bottom: 10px;"><strong>Philosophy:</strong> Standardized ESG Addendum.</p>
+          <p style="font-size: 16px; margin-bottom: 10px;"><strong>Materiality:</strong> Prescriptive — same 21 KPIs apply to every company regardless of sector.</p>
+          <p style="font-size: 16px; margin-bottom: 10px;"><strong>Strength:</strong> Superior quantitative comparability for investors.</p>
+<p style="font-size: 16px; margin: 0;"><strong>Weakness:</strong> Rigid KPIs ignore sector-specific ESG priorities.</p>
+        </div>
+      </div>
+      <div class="card" style="align-self: stretch;">
+        <h3 style="text-align: center; font-size: 18px;">Maturity Radar</h3>
+        <div class="chart-container" style="height: 420px;">
+          <canvas id="maturityRadar"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-theme="#E8C96A">
+    <span class="badge">07 · The Strategy</span>
+    <h2>Strategic Recommendations</h2>
+    <div class="grid-2">
+      <div class="card" style="padding: 40px;">
+        <ul class="custom-list" style="margin-bottom: 0;">
+          <li style="margin-bottom: 24px;"><strong>For India:</strong> Adopt true Integrated Thinking. Move beyond standalone compliance checklists to weave ESG directly into the financial narrative using SA's Six Capitals model.</li>
+          <li style="margin-bottom: 24px;"><strong>For South Africa:</strong> Standardize the flexible KPIs. Adopting a rigid "Core" metric set like India's BRSR will help global investors benchmark companies better.</li>
+          <li style="margin-bottom: 24px;"><strong>For Investors:</strong> Use SA's integrated narrative for strategic context, BRSR KPIs for cross-company screening — combine both lenses for emerging market ESG decisions.</li>
+        </ul>
+      </div>
+      <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 40px;">
+        <div class="card card-sm" style="margin-bottom: 20px; border-color: var(--theme-color);">
+  <div class="stat-num" style="font-size: 36px;">$2.3T</div>
+  <div class="stat-label">Projected ESG capital flow to emerging markets by 2030 (UNCTAD)</div>
+</div>
+        <p style="font-family: 'Playfair Display', serif; font-size: 20px; font-style: italic; line-height: 1.4; color: var(--white);">
+            <div class="card card-sm" style="margin-top: 20px; border-color: rgba(255,255,255,0.15); text-align:center;">
+  <div class="stat-num" style="font-size: 28px;">49/100</div>
+  <div class="stat-label">Eskom's ESG Disclosure Score — above emerging market avg of 38 (Bloomberg, 2023)</div>
+</div>
+          <strong>"Eskom demonstrates that even crisis-hit utilities can maintain disclosure standards — but without comparability, transparency alone cannot attract global capital."</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-theme="#FFFFFF">
+    <div style="text-align: center; max-width: 900px; margin: 0 auto;">
+      <h1 style="font-size: 80px; margin-bottom: 10px;">Thank You</h1>
+      <p style="font-size: 24px; color: var(--theme-color); margin-bottom: 50px;">Any Questions?</p>
+      
+      <div class="card" style="background: rgba(255,255,255,0.02); padding: 50px;">
+        <h3 style="font-family: 'Space Mono', monospace; font-size: 14px; letter-spacing: 3px; color: rgba(255,255,255,0.5); text-transform: uppercase; margin-bottom: 20px;">Presented By</h3>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 42px; color: var(--white); margin-bottom: 30px; letter-spacing: 2px;">Team Ryzen</h2>
+        
+        <div class="team-flex">
+          <div class="team-member">
+            <span class="team-name">Akkshhej Rawatt</span><br>
+            <span style="font-size: 13px; font-family: 'Space Mono', monospace; color: var(--theme-color);">590016585</span>
+          </div>
+          <div class="team-member">
+            <span class="team-name">Giriraj Agarwal</span><br>
+            <span style="font-size: 13px; font-family: 'Space Mono', monospace; color: var(--theme-color);">590015310</span>
+          </div>
+          <div class="team-member">
+            <span class="team-name">Akshat Kashyap</span><br>
+            <span style="font-size: 13px; font-family: 'Space Mono', monospace; color: var(--theme-color);">590014684</span>
+          </div>
+          <div class="team-member bottom-row">
+            <span class="team-name">Aditya Agarwal</span><br>
+            <span style="font-size: 13px; font-family: 'Space Mono', monospace; color: var(--theme-color);">590012408</span>
+          </div>
+          <div class="team-member bottom-row">
+            <span class="team-name">Divyansh Gupta</span><br>
+            <span style="font-size: 13px; font-family: 'Space Mono', monospace; color: var(--theme-color);">590013621</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="controls">
+  <button class="btn" id="prevBtn" onclick="changeSlide(-1)">← PREVIOUS</button>
+  <span id="slide-counter">1 / 9</span>
+  <button class="btn" id="nextBtn" onclick="changeSlide(1)">NEXT →</button>
+</div>
+
+<script>
+  // --- KAMEHAMEHA VS BUU LOGIC ---
+  window.addEventListener('load', () => {
+    const arms = document.getElementById('hero-arms');
+    const ball = document.getElementById('energy-ball');
+    const beam = document.getElementById('beam-fill');
+    const percentTxt = document.getElementById('load-percent');
+    const villain = document.getElementById('villain');
+    const flash = document.getElementById('impact-flash');
+    const loader = document.getElementById('loader');
+    const blueNova = document.getElementById('blue-nova');
+
+    let progress = 0;
+    
+    setTimeout(() => {
+      arms.classList.remove('pose-charging');
+      arms.classList.add('pose-firing');
+      ball.classList.remove('ball-charging');
+      ball.classList.add('ball-firing');
+      
+      let fireInterval = setInterval(() => {
+        progress += 2.5; 
+        
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(fireInterval);
+          
+          villain.classList.add('villain-hit'); 
+          flash.classList.add('show-impact'); 
+          
+          setTimeout(() => {
+            villain.classList.remove('villain-hit');
+            villain.classList.add('villain-vaporize'); 
+            
+            setTimeout(() => {
+              blueNova.classList.add('explode');
+              
+              setTimeout(() => {
+                loader.style.display = 'none'; 
+                blueNova.classList.add('fade-out'); 
+                
+                setTimeout(() => {
+                  blueNova.style.display = 'none'; 
+                  initCanvas();
+                  animateCanvas();
+                }, 800);
+              }, 600);
+            }, 300); 
+          }, 500); 
+        }
+        
+        beam.style.width = progress + '%';
+        percentTxt.innerText = Math.floor(progress) + '%';
+      }, 30);
+      
+    }, 1500);
+  });
+
+  // --- DYNAMIC CANVAS "Floating Glowing Orbs" ---
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let particlesArray = [];
+  let currentThemeColor = '#C9A84C';
+  let mouse = { x: null, y: null, radius: 200 }; 
+
+  window.addEventListener('mousemove', function(event) { mouse.x = event.x; mouse.y = event.y; });
+  window.addEventListener('mouseleave', function() { mouse.x = null; mouse.y = null; });
+
+  function hexToRgb(hex) {
+    let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } : {r:201, g:168, b:76};
+  }
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * window.innerWidth;
+      this.y = Math.random() * window.innerHeight;
+      this.size = Math.random() * 250 + 80; 
+      this.speedY = (Math.random() * 0.4) - 0.7; 
+      this.speedX = (Math.random() * 0.4) - 0.2;
+      this.colorObj = hexToRgb(currentThemeColor);
+      this.baseAlpha = Math.random() * 0.15 + 0.08; 
+      this.alpha = this.baseAlpha;
+      this.angle = Math.random() * Math.PI * 2;
+    }
+    update() {
+      this.y += this.speedY;
+      this.x += this.speedX;
+      if (this.y < -this.size) this.y = window.innerHeight + this.size;
+      if (this.x < -this.size) this.x = window.innerWidth + this.size;
+      if (this.x > window.innerWidth + this.size) this.x = -this.size;
+      
+      this.angle += 0.015;
+      this.alpha = this.baseAlpha + Math.sin(this.angle) * 0.05;
+      if(this.alpha < 0) this.alpha = 0;
+
+      if (mouse.x != null) {
+        let dx = mouse.x - this.x;
+        let dy = mouse.y - this.y;
+        let distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance < mouse.radius) {
+          let forceDirectionX = dx / distance;
+          let forceDirectionY = dy / distance;
+          let force = (mouse.radius - distance) / mouse.radius;
+          this.x -= forceDirectionX * force * 1.5;
+          this.y -= forceDirectionY * force * 1.5;
+        }
+      }
+
+      let target = hexToRgb(currentThemeColor);
+      this.colorObj.r += (target.r - this.colorObj.r) * 0.02;
+      this.colorObj.g += (target.g - this.colorObj.g) * 0.02;
+      this.colorObj.b += (target.b - this.colorObj.b) * 0.02;
+    }
+    draw() {
+      ctx.beginPath();
+      let gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+      gradient.addColorStop(0, `rgba(${Math.round(this.colorObj.r)}, ${Math.round(this.colorObj.g)}, ${Math.round(this.colorObj.b)}, ${this.alpha})`);
+      gradient.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gradient;
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function initCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    particlesArray = [];
+    for (let i = 0; i < 30; i++) { particlesArray.push(new Particle()); }
+  }
+
+  function animateCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < particlesArray.length; i++) {
+      particlesArray[i].update();
+      particlesArray[i].draw();
+    }
+    requestAnimationFrame(animateCanvas);
+  }
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    initCanvas();
+  });
+
+  // --- SLIDE LOGIC, INFINITE LOOP & THEME MANAGER ---
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.slide');
+  const counter = document.getElementById('slide-counter');
+  const progressBar = document.getElementById('top-progress');
+  const root = document.documentElement;
+
+  function updateSlide() {
+    slides.forEach((s, i) => {
+      s.classList.remove('active');
+      if(i === currentSlide) {
+        s.classList.add('active');
+        
+        currentThemeColor = s.getAttribute('data-theme') || '#C9A84C';
+        root.style.setProperty('--theme-color', currentThemeColor);
+        document.getElementById('bg-glow').style.background = `radial-gradient(circle at 80% 20%, ${currentThemeColor}1A 0%, transparent 60%)`;
+      }
+    });
+    
+    counter.innerText = `${currentSlide + 1} / ${slides.length}`;
+    progressBar.style.width = ((currentSlide + 1) / slides.length) * 100 + '%';
+    progressBar.style.backgroundColor = currentThemeColor;
+  }
+
+  function changeSlide(dir) {
+    currentSlide += dir;
+    if (currentSlide < 0) currentSlide = slides.length - 1; 
+    if (currentSlide >= slides.length) currentSlide = 0;    
+    updateSlide();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'ArrowRight' || e.key === 'Space') { e.preventDefault(); changeSlide(1); }
+    if(e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); }
+  });
+
+  // --- CHARTS INITIALIZATION ---
+  Chart.defaults.color = 'rgba(255,255,255,0.6)';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
+  Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+  new Chart(document.getElementById('eskomEnergyChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['Coal', 'Nuclear', 'Renewables'],
+      datasets: [
+        { label: 'Current (GW)', data: [39, 1.9, 7], backgroundColor: 'rgba(231, 76, 60, 0.8)', borderRadius: 4 },
+        { label: '2030 Target (GW)', data: [18, 2.5, 32], backgroundColor: 'rgba(78, 201, 148, 0.8)', borderRadius: 4 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  new Chart(document.getElementById('brsrTrajectory').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: ['FY22', 'FY23', 'FY24', 'FY25', 'FY26', 'FY27'],
+      datasets: [
+        { label: 'Basic BRSR Filers (Mandatory from FY23)', data: [0, 1000, 1000, 1000, 1000, 1000], borderColor: '#FF6B00', tension: 0.3 },
+        { label: 'Entities Requiring Core Assurance', data: [0, 0, 150, 250, 500, 1000], borderColor: '#4EC994', tension: 0.3 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  new Chart(document.getElementById('maturityRadar').getContext('2d'), {
+    type: 'radar',
+    data: {
+      labels: ['Integrated', 'Climate', 'Governance', 'Assurance', 'KPIs', 'Value Chain'],
+      datasets: [
+        { label: 'SA / Eskom', data: [9, 8.5, 9, 8, 6, 5], borderColor: '#C9A84C', backgroundColor: 'rgba(201,168,76,0.2)' },
+        { label: 'India / BRSR', data: [6, 7, 7, 6.5, 9, 7], borderColor: '#FF6B00', backgroundColor: 'rgba(255,107,0,0.2)' }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 0, max: 10, ticks: {display: false} } }, plugins: { subtitle: { display: true, text: 'Higher score = stronger ESG disclosure maturity (0-10 scale, Authors 2026)', color: 'rgba(255,255,255,0.4)', font: { size: 11 } } } }
+  });
+
+  // Initialize first slide on load
+  updateSlide();
+</script>
+</body>
+</html>
